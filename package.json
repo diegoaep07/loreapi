@@ -18,5 +18,8 @@
   "main": "main.ts",
   "scripts": {
     "test": "tsc && node ./dist/main.js"
+  },
+  "dependencies": {
+    "loredata": "^0.4.1"
   }
 }
