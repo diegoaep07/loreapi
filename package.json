@@ -1,0 +1,22 @@
+{
+  "name": "loreapi",
+  "version": "0.0.1",
+  "description": "REST API built arrount the loredata library.",
+  "keywords": [
+    "REST",
+    "API",
+    "loredata",
+    "loreapi"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "./.git"
+  },
+  "license": "MIT",
+  "author": "Diego Enríquez <diegoaep07@proton.me> (https://diegoaep.codeberg.page/)",
+  "type": "module",
+  "main": "main.ts",
+  "scripts": {
+    "test": "tsc && node ./dist/main.js"
+  }
+}
