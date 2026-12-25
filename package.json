@@ -15,7 +15,7 @@
   "license": "MIT",
   "author": "Diego Enríquez <diegoaep07@proton.me> (https://diegoaep.codeberg.page/)",
   "type": "module",
-  "main": "main.ts",
+  "main": "./dist/main.js",
   "scripts": {
     "test": "tsc && node ./dist/main.js"
   },
@@ -23,6 +23,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.6",
     "express": "^5.3.0",
-    "loredata": "^0.4.1"
+    "loredata": "^0.4.1",
+    "typescript": "^7.0.2"
   }
 }
