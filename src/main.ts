@@ -1,22 +1,55 @@
 import express from "express";
 import type { Express, Request, Response } from "express";
 import { person, group, universes } from "loredata";
+import type { UniverseMeta } from "loredata";
 
 const app: Express = express();
 const SERVER_PORT: number = 8080;
 
-app.get("/persona/:universe/", (req: Request, res: Response): void => {
-  const userRequestedUniverse = universes().filter(
-    (universe) => universe.id === req.params.universe,
+function userRequestedUniverse(
+  id: string | string[] | undefined,
+): UniverseMeta | undefined {
+  return universes().filter((universe) => universe.id === id)[0];
+}
+
+// GET a random persona from an specified universe
+app.get("/persona/:universe", (req: Request, res: Response): void => {
+  const requestedUniverse: UniverseMeta | undefined = userRequestedUniverse(
+    req.params.universe,
   );
 
-  if (
-    userRequestedUniverse.length === 0 ||
-    userRequestedUniverse[0] === undefined
-  ) {
-    res.json("User Requested Universe doesn't exists");
+  if (requestedUniverse !== undefined) {
+    res.json(person({ universe: requestedUniverse.id }));
   } else {
-    res.json(person({ universe: userRequestedUniverse[0].id }));
+    res.json({
+      message: "The Requested Universe doesn't exists.",
+    });
+  }
+});
+
+// GET a fixed persona from the specified universe
+app.get("/persona/:universe/:seed", (req: Request, res: Response): void => {
+  const requestedUniverse: UniverseMeta | undefined = userRequestedUniverse(
+    req.params.universe,
+  );
+
+  if (requestedUniverse !== undefined) {
+    if (!isNaN(Number(req.params.seed))) {
+      res.json(
+        person({
+          universe: requestedUniverse.id,
+          seed: Number(req.params.seed),
+        }),
+      );
+    } else {
+      res.json({
+        message: "The Seed Parameter must be a Number",
+      });
+    }
+  } else {
+    res.json({
+      message: "The Requested Universe doesn't exists",
+    });
   }
 });
 
