@@ -19,9 +19,9 @@ app.get("/persona/:universe", (req: Request, res: Response): void => {
   );
 
   if (requestedUniverse !== undefined) {
-    res.json(person({ universe: requestedUniverse.id }));
+    res.status(200).json(person({ universe: requestedUniverse.id }));
   } else {
-    res.json({
+    res.status(400).json({
       message: "The Requested Universe doesn't exists.",
     });
   }
@@ -35,19 +35,19 @@ app.get("/persona/:universe/:seed", (req: Request, res: Response): void => {
 
   if (requestedUniverse !== undefined) {
     if (!isNaN(Number(req.params.seed))) {
-      res.json(
+      res.status(200).json(
         person({
           universe: requestedUniverse.id,
           seed: Number(req.params.seed),
         }),
       );
     } else {
-      res.json({
+      res.status(400).json({
         message: "The Seed Parameter must be a Number",
       });
     }
   } else {
-    res.json({
+    res.status(400).json({
       message: "The Requested Universe doesn't exists",
     });
   }
