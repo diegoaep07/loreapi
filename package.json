@@ -17,13 +17,16 @@
   "type": "module",
   "main": "./dist/main.js",
   "scripts": {
-    "test": "tsc && node ./dist/main.js"
+    "test": "tsc && node ./dist/main.js",
+    "buildDeploy": "npm install && tsc && node ./dist/main.js"
   },
   "dependencies": {
-    "@types/express": "^5.0.6",
-    "@types/node": "^26.6.6",
     "express": "^5.3.0",
     "loredata": "^0.4.1",
     "typescript": "^7.0.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.6"
   }
 }

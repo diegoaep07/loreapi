@@ -2,9 +2,10 @@ import express from "express";
 import type { Express, Request, Response } from "express";
 import { person, group, universes } from "loredata";
 import type { UniverseMeta } from "loredata";
+import { env } from 'node:process'
 
 const app: Express = express();
-const SERVER_PORT: number = 8080;
+const SERVER_PORT: number = env.PORT;
 
 // Reurns a random universe
 function getRandomUniverse(): UniverseMeta | undefined {
