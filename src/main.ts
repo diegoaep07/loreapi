@@ -2,7 +2,7 @@ import express from "express";
 import type { Express, Request, Response } from "express";
 import { person, group, universes } from "loredata";
 import type { UniverseMeta } from "loredata";
-import { env } from 'node:process'
+import { env, uptime } from 'node:process'
 
 const app: Express = express();
 const SERVER_PORT: number = env.PORT;
@@ -19,6 +19,10 @@ function userRequestedUniverse(
 ): UniverseMeta | undefined {
   return universes().filter((universe) => universe.id === id)[0];
 }
+
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok", uptime: uptime() });
+});
 
 // GET a random persona from a random universe
 app.get("/persona", (req: Request, res: Response): void => {
