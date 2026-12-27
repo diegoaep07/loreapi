@@ -112,6 +112,11 @@ app.get("/group/:universe/:size", (req: Request, res: Response): void => {
   }
 })
 
+// GET the universes list
+app.get("/universes", (req: Request, res: Response): void => {
+  res.status(200).json(universes())
+})
+
 app.listen(SERVER_PORT, (): void => {
   console.log("Server running on port ", SERVER_PORT);
 });
