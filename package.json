@@ -18,7 +18,7 @@
   "main": "./dist/main.js",
   "scripts": {
     "test": "tsc && node ./dist/main.js",
-    "buildDeploy": "npm install && tsc && node ./dist/main.js"
+    "start": "npm install && tsc && node ./dist/main.js"
   },
   "dependencies": {
     "express": "^5.3.0",
