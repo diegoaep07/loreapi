@@ -9,7 +9,7 @@ const SERVER_PORT: number = 8080;
 // Reurns a random universe
 function getRandomUniverse(): UniverseMeta | undefined {
   const allUniverses: UniverseMeta[] = universes();
-  return allUniverses[Math.round(Math.random() * allUniverses.length)];
+  return allUniverses[Math.round(Math.random() * (allUniverses.length-1))];
 }
 
 // Returns all the data from the universe-id the user requested
@@ -23,7 +23,8 @@ function userRequestedUniverse(
 app.get("/persona", (req: Request, res: Response): void => {
   const randomUniverse: UniverseMeta | undefined = getRandomUniverse();
   if (randomUniverse === undefined) {
-    res.status(500).json({ message: "An error ocurred on the server" });
+    console.log(`An error ocurred on GET a random person from the ${randomUniverse} universe.`)
+    res.status(500).json({ message: "An error ocurred on the server." });
   } else {
     res.status(200).json(person({ universe: randomUniverse.id }));
   }
@@ -60,15 +61,56 @@ app.get("/persona/:universe/:seed", (req: Request, res: Response): void => {
       );
     } else {
       res.status(400).json({
-        message: "The Seed Parameter must be a Number",
+        message: "The Seed Parameter must be a Number.",
       });
     }
   } else {
     res.status(400).json({
-      message: "The Requested Universe doesn't exists",
+      message: "The Requested Universe doesn't exists.",
     });
   }
 });
+
+// GET a group of 0 < N < 100 personas from a random universe 
+app.get("/group/:size", (req: Request, res: Response): void => {
+  const requestedGroupSize: number = Number(req.params.size)
+  const randomUniverse: UniverseMeta | undefined = getRandomUniverse()
+  
+  if (0 < requestedGroupSize && requestedGroupSize < 100) {
+    if (randomUniverse !== undefined) {
+    res.status(200).json(group({ universe: randomUniverse.id, size: requestedGroupSize }))
+    } else {
+      console.log(`\tAn error ocurred on GET group of size: ${requestedGroupSize}, from the ${randomUniverse} universe.`)
+      res.status(500).json({
+        message: "An error ocurred on the server."
+      })
+    }
+  } else {
+    res.status(400).json({
+      message: "The size parameter must be between 0 an 100."
+    })
+  }
+}) 
+
+// GET a group of 0 < N < 100 personas from a specified universe 
+app.get("/group/:universe/:size", (req: Request, res: Response): void => {
+  const requestedGroupSize: number = Number(req.params.size)
+  const requestedUniverse: UniverseMeta | undefined = userRequestedUniverse(req.params.universe)
+
+  if(requestedUniverse !== undefined) {  
+    if(0 < requestedGroupSize && requestedGroupSize < 100) {
+      res.status(200).json(group({ universe: requestedUniverse.id, size: requestedGroupSize }))
+    } else {
+      res.status(400).json({
+        message: "The size parameter must be between 0 an 100."
+      })
+    }
+  } else {
+    res.status(400).json({
+      message: "The requested Universe doesn't exists."
+    })
+  }
+})
 
 app.listen(SERVER_PORT, (): void => {
   console.log("Server running on port ", SERVER_PORT);
