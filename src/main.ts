@@ -6,11 +6,28 @@ import type { UniverseMeta } from "loredata";
 const app: Express = express();
 const SERVER_PORT: number = 8080;
 
+// Reurns a random universe
+function getRandomUniverse(): UniverseMeta | undefined {
+  const allUniverses: UniverseMeta[] = universes();
+  return allUniverses[Math.round(Math.random() * allUniverses.length)];
+}
+
+// Returns all the data from the universe-id the user requested
 function userRequestedUniverse(
   id: string | string[] | undefined,
 ): UniverseMeta | undefined {
   return universes().filter((universe) => universe.id === id)[0];
 }
+
+// GET a random persona from a random universe
+app.get("/persona", (req: Request, res: Response): void => {
+  const randomUniverse: UniverseMeta | undefined = getRandomUniverse();
+  if (randomUniverse === undefined) {
+    res.status(500).json({ message: "An error ocurred on the server" });
+  } else {
+    res.status(200).json(person({ universe: randomUniverse.id }));
+  }
+});
 
 // GET a random persona from an specified universe
 app.get("/persona/:universe", (req: Request, res: Response): void => {
