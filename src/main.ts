@@ -5,7 +5,7 @@ import type { UniverseMeta } from "loredata";
 import { env, uptime } from 'node:process'
 
 const app: Express = express();
-const SERVER_PORT: number = env.PORT;
+const SERVER_PORT: string | number = env.PORT || 8080;
 
 // Reurns a random universe
 function getRandomUniverse(): UniverseMeta | undefined {
@@ -122,6 +122,13 @@ app.get("/universes", (req: Request, res: Response): void => {
   res.status(200).json(universes())
 })
 
-app.listen(SERVER_PORT, '0.0.0.0', (): void => {
+// 404 Error Handling
+app.use((req: Request, res: Response, next) => {
+  res.status(404).json({
+    message: "Couldn't find that."
+  })
+});
+
+app.listen(Number(SERVER_PORT), '0.0.0.0', (): void => {
   console.log("Server running on port ", SERVER_PORT);
 });
