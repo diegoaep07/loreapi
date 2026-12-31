@@ -30,6 +30,13 @@ function handleInvalidSize(size: number, res: Response): boolean {
   return false;
 }
 
+// Used when the requested universe is undefined or evaluated as invalid
+function invalidUniverse(res: Response): void {
+  res.status(400).json({
+    message: "The Requested Universe doesn't exists.",
+  });
+}
+
 // Reurns a random universe
 function getRandomUniverse(): UniverseMeta {
   const allUniverses: UniverseMeta[] = universes();
@@ -68,9 +75,7 @@ app.get("/persona/:universe", (req: Request, res: Response): void => {
   );
 
   if (requestedUniverse === undefined) {
-    res.status(400).json({
-      message: "The Requested Universe doesn't exists.",
-    });
+    invalidUniverse(res);
     return;
   }
 
@@ -89,9 +94,7 @@ app.get("/persona/:universe/:seed", (req: Request, res: Response): void => {
   }
 
   if (requestedUniverse === undefined) {
-    res.status(400).json({
-      message: "The Requested Universe doesn't exists.",
-    });
+    invalidUniverse(res);
     return;
   }
 
@@ -123,9 +126,7 @@ app.get("/group/:universe/:size", (req: Request, res: Response): void => {
   );
 
   if (requestedUniverse === undefined) {
-    res.status(400).json({
-      message: "The requested Universe doesn't exists.",
-    });
+    invalidUniverse(res);
     return;
   }
 
