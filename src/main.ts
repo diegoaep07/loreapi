@@ -31,9 +31,16 @@ function handleInvalidSize(size: number, res: Response): boolean {
 }
 
 // Reurns a random universe
-function getRandomUniverse(): UniverseMeta | undefined {
+function getRandomUniverse(): UniverseMeta {
   const allUniverses: UniverseMeta[] = universes();
-  return allUniverses[Math.round(Math.random() * (allUniverses.length - 1))];
+  let random =
+    allUniverses[Math.round(Math.random() * (allUniverses.length - 1))];
+
+  if (random === undefined) {
+    random = getRandomUniverse();
+  }
+
+  return random;
 }
 
 // Returns all the data from the universe-id the user requested
@@ -43,21 +50,13 @@ function userRequestedUniverse(
   return universes().filter((universe) => universe.id === id)[0];
 }
 
-app.get("/health", (req, res) => {
+app.get("/health", (req: Request, res: Response): void => {
   res.status(200).json({ status: "ok", uptime: uptime() });
 });
 
 // GET a random persona from a random universe
 app.get("/persona", (req: Request, res: Response): void => {
-  const randomUniverse: UniverseMeta | undefined = getRandomUniverse();
-
-  if (randomUniverse === undefined) {
-    console.log(
-      `An error ocurred on GET a random person from the ${randomUniverse} universe.`,
-    );
-    res.status(500).json({ message: "An error ocurred on the server." });
-    return;
-  }
+  const randomUniverse: UniverseMeta = getRandomUniverse();
 
   res.status(200).json(person({ universe: randomUniverse.id }));
 });
@@ -107,14 +106,7 @@ app.get("/persona/:universe/:seed", (req: Request, res: Response): void => {
 // GET a group of 0 < N < 100 personas from a random universe
 app.get("/group/:size", (req: Request, res: Response): void => {
   const requestedGroupSize: number = Number(req.params.size);
-  const randomUniverse: UniverseMeta | undefined = getRandomUniverse();
-
-  if (randomUniverse === undefined) {
-    res.status(500).json({
-      message: "An error ocurred on the server.",
-    });
-    return;
-  }
+  const randomUniverse: UniverseMeta = getRandomUniverse();
 
   if (!handleInvalidSize(requestedGroupSize, res)) {
     res
