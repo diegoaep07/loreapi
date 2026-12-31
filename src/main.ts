@@ -43,8 +43,8 @@ function getRandomUniverse(): UniverseMeta {
   let random =
     allUniverses[Math.round(Math.random() * (allUniverses.length - 1))];
 
-  if (random === undefined) {
-    random = getRandomUniverse();
+  while (random === undefined) {
+    random = allUniverses[Math.round(Math.random() * (allUniverses.length - 1))]
   }
 
   return random;
