@@ -1,5 +1,5 @@
 import express from "express";
-import type { Express, Request, Response } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { person, group, universes } from "loredata";
 import type { UniverseMeta } from "loredata";
 import { env, uptime } from "node:process";
@@ -7,6 +7,31 @@ import { getRandomUniverse, userRequestedUniverse, invalidUniverse, handleInvali
 
 const app: Express = express();
 const SERVER_PORT: string | number = env.PORT || 8080;
+
+const IP_MAP = new Map()
+
+app.use((req: Request, res: Response, next: NextFunction): void => {
+  console.log(`[${Date.now()}]: ${req.method} request to ${req.path} from ${req.ip}.`)
+
+  const last_request_timestamp = IP_MAP.get(req.ip)
+
+  if (last_request_timestamp === undefined) {
+    IP_MAP.set(req.ip, Date.now())
+    next()
+    return;
+  }
+
+  if(Date.now() - last_request_timestamp < 60000) {
+    res.status(429).json({
+      message: "Exceded the Rate Limit of 1 RPM. Please wait"
+    })
+    return;
+  }
+
+  IP_MAP.set(req.ip, Date.now())
+  next()
+
+})
 
 app.get("/health", (req: Request, res: Response): void => {
   res.status(200).json({ status: "ok", uptime: uptime() });
