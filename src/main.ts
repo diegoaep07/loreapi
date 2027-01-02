@@ -3,35 +3,50 @@ import type { Express, Request, Response, NextFunction } from "express";
 import { person, group, universes } from "loredata";
 import type { UniverseMeta } from "loredata";
 import { env, uptime } from "node:process";
-import { getRandomUniverse, userRequestedUniverse, invalidUniverse, handleInvalidSize } from './helpers.js'
+import {
+  getRandomUniverse,
+  userRequestedUniverse,
+  invalidUniverse,
+  handleInvalidSize,
+} from "./helpers.js";
 
 const app: Express = express();
 const SERVER_PORT: string | number = env.PORT || 8080;
 
-const IP_MAP = new Map()
+const IP_TIMESTAMP = new Map();
+const IP_REQUESTS = new Map();
+
+const MAX_REQUEST_NUMBER: number = 5;
+const ELAPSED_TIME_FOR_REQUESTS: number = 60000;
 
 app.use((req: Request, res: Response, next: NextFunction): void => {
-  console.log(`[${Date.now()}]: ${req.method} request to ${req.path} from ${req.ip}.`)
+  console.log(
+    `[${Date.now()}]: ${req.method} request to ${req.path} from ${req.ip}.`,
+  );
 
-  const last_request_timestamp = IP_MAP.get(req.ip)
+  const LAST_REQUEST_TIMESTAMP: number | undefined = IP_TIMESTAMP.get(req.ip);
 
-  if (last_request_timestamp === undefined) {
-    IP_MAP.set(req.ip, Date.now())
-    next()
-    return;
-  }
-
-  if(Date.now() - last_request_timestamp < 60000) {
+  if (
+    LAST_REQUEST_TIMESTAMP !== undefined &&
+    Date.now() - LAST_REQUEST_TIMESTAMP < ELAPSED_TIME_FOR_REQUESTS &&
+    IP_REQUESTS.get(req.ip) >= MAX_REQUEST_NUMBER
+  ) {
     res.status(429).json({
-      message: "Exceded the Rate Limit of 1 RPM. Please wait"
-    })
+      message: `You exceded the ${MAX_REQUEST_NUMBER} Requests Per ${ELAPSED_TIME_FOR_REQUESTS} Seconds Limit.`,
+    });
     return;
   }
 
-  IP_MAP.set(req.ip, Date.now())
-  next()
+  IP_TIMESTAMP.set(req.ip, Date.now());
+  IP_REQUESTS.set(req.ip, (IP_REQUESTS.get(req.ip) || 0) + 1);
 
-})
+  if (IP_REQUESTS.get(req.ip) === 1) {
+    setTimeout(() => {
+      IP_REQUESTS.set(req.ip, undefined);
+    }, ELAPSED_TIME_FOR_REQUESTS);
+  }
+  next();
+});
 
 app.get("/health", (req: Request, res: Response): void => {
   res.status(200).json({ status: "ok", uptime: uptime() });
